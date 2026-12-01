@@ -10,6 +10,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   anfitrión e invitados deben tener la misma versión MAYOR.MENOR para jugar juntos.
 - **PARCHE**: correcciones que no cambian cómo se juega en línea.
 
+## [0.17.8] - 2026-12-01
+
+### Corregido
+
+- Celular: la tabla de RÉCORDS abierta desde el menú se veía con zoom y cortada a los lados (el fondo
+  del menú se ajusta recortándose a la pantalla). Ahora la tabla se ve completa, y tocar las pestañas
+  MEJORES / RECIENTES cae en el lugar correcto.
+
 ## [0.17.7] - 2026-11-27
 
 ### Cambiado

@@ -353,3 +353,5 @@ body.touch #recClose{bottom:4%;font-size:15px}
 body.touch #recClose .mbtn{min-width:180px;padding:12px 8px}
 /* hasta completar las 10 misiones el nivel no se elige: las flechas se ocultan sin mover nada de lugar */
 body.lvlock #lvprev,body.lvlock #lvnext{visibility:hidden}
+/* tabla de récords desde el menú en celular: el fondo del menú llena la pantalla recortándose (cover); la tabla necesita verse completa */
+body.touch.menus.recv canvas{object-fit:contain}

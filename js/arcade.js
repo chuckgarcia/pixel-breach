@@ -571,7 +571,8 @@ function drawBoard(tab,hi,y0,blink){ // MEJORES (10) o RECIENTES (5); hi: renglÃ
 let recView=null; // {tab}
 function openRecView(){recView={tab:arcSave.best.length||!arcSave.recent.length?'best':'recent'};syncRecView();}
 function closeRecView(){recView=null;syncRecView();}
-function syncRecView(){const m=document.getElementById('menu'),b=document.getElementById('recClose');if(m&&state==='title')m.style.display=recView?'none':'flex';if(b)b.style.display=recView?'flex':'none';}
+function syncRecView(){const m=document.getElementById('menu'),b=document.getElementById('recClose');document.body.classList.toggle('recv',!!recView); // recv: en celular la pantalla se ve completa, sin recortar
+ if(m&&state==='title')m.style.display=recView?'none':'flex';if(b)b.style.display=recView?'flex':'none';}
 function recViewKey(c){if(c==='ArrowLeft'||c==='ArrowRight'||c==='KeyA'||c==='KeyD')recView.tab=recView.tab==='best'?'recent':'best';else closeRecView();}
 function drawRecView(){overlay(.9);txt('RÃ‰CORDS',W/2,84,24,'#facc15','center');
  [['best','MEJORES'],['recent','RECIENTES']].forEach(([k,n],i)=>{const x=W/2+(i?70:-70),on=recView.tab===k;ctx.strokeStyle=on?'#facc15':'#334155';ctx.lineWidth=2;ctx.strokeRect(x-60,104,120,24);txt(n,x,117,12,on?'#facc15':'#64748b','center');});

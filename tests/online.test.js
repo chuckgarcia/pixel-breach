@@ -54,6 +54,9 @@ function serve(){return new Promise(ok=>{const s=http.createServer((q,r)=>{let f
       assert.strictEqual(await M.evaluate('ARC.end.phase'),'board');assert.strictEqual(await M.evaluate('arcSave.best[0].s'),4200);
       await M.evaluate('toTitle()');await M.waitForTimeout(150);
       await M.tap('#recName');await M.waitForTimeout(150);assert.ok(await M.evaluate('!!recView'),'la tabla no se abrió desde el menú');
+      assert.strictEqual(await M.evaluate("getComputedStyle(document.getElementById('c')).objectFit"),'contain','la tabla debe verse completa, sin recorte ni zoom');
+      {const box=await M.locator('#c').boundingBox(),k=Math.min(box.width/672,box.height/524),x=box.x+(box.width-672*k)/2+(336+70)*k,y=box.y+(box.height-524*k)/2+117*k;
+       await M.touchscreen.tap(x,y);await M.waitForTimeout(80);assert.strictEqual(await M.evaluate('recView&&recView.tab'),'recent','tocar RECIENTES debe cambiar de tabla');}
       const c=await M.locator('#recCloseBtn').boundingBox();assert.ok(c&&c.y+c.height<=h,'CERRAR fuera de la vista');
       await M.tap('#recCloseBtn');await M.waitForTimeout(100);assert.ok(await M.evaluate('!recView&&getComputedStyle(document.getElementById("menu")).display!=="none"'));
       await M.context().close();});

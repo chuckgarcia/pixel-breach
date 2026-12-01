@@ -46,7 +46,7 @@ cv.addEventListener('pointerdown',ev=>{
  cv.focus();audio();
  if(state==='intro'){endIntro();return;}
  if(state==='title'&&recView){ // tabla de récords del menú: las pestañas cambian de tabla; tocar en otro lado la cierra
-  const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*(HUD+H);
+  const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/(HUD+H)),x=(ev.clientX-r.left-(r.width-W*k)/2)/k,y=(ev.clientY-r.top-(r.height-(HUD+H)*k)/2)/k; // la pantalla puede tener franjas a los lados o arriba
   if(y>100&&y<132&&Math.abs(x-W/2)<130)recView.tab=x<W/2?'best':'recent';else closeRecView();return;}
  if(ev.pointerType==='touch'||isTouch){ // tocar la pantalla: empezar / revancha / continuar
   if(state==='over'&&(!NET||NET.role==='host')&&!(ARC&&ARC.hs&&ARC.hs.pending)){press('Enter');release('Enter');} // en las iniciales, tocar la pantalla no guarda por error
