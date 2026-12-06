@@ -51,7 +51,7 @@ async function createRoom(){
   const code=genCode(),peer=new Peer(peerIdFor(code),peerOpts(ice));let opened=false;
   peer.on('open',()=>{
    if(opened){if(NET&&NET.peer===peer)setSig('ok');return;} // reconexión: la sala y sus jugadores se conservan
-   opened=true;NET={role:'host',peer,code,clients:new Map(),ais:Math.max(1,MAX_PLAYERS-2),aiNames:AI_NAMES.slice().sort(()=>Math.random()-.5),sendT:0,fog:true,sig:'ok',rcTries:0};myId=0;state='lobby';netMsg('');renderLobby();
+   opened=true;track('sala-creada');NET={role:'host',peer,code,clients:new Map(),ais:Math.max(1,MAX_PLAYERS-2),aiNames:AI_NAMES.slice().sort(()=>Math.random()-.5),sendT:0,fog:true,sig:'ok',rcTries:0};myId=0;state='lobby';netMsg('');renderLobby();
   });
   peer.on('connection',conn=>hostAccept(conn));
   peer.on('disconnected',()=>{if(NET&&NET.peer===peer&&!NET.forcing){setSig('reconnecting');hostReconnect(800);}});
@@ -219,7 +219,7 @@ async function joinRoom(code){
  peer.on('open',()=>{
   const conn=peer.connect(peerIdFor(code),{reliable:true,serialization:'json'});mine.conn=conn;
   conn.on('open',()=>{mine.connOpen=true;conn.send({t:'hello',name:displayName(),color:playerColor,skin:playerSkin,v:PROTO,ver:VERSION});});
-  conn.on('data',d=>{if(NET===mine){if(d&&d.t==='welcome'){clearTimeout(timer);setJoining(false);}clientOnData(d);}});
+  conn.on('data',d=>{if(NET===mine){if(d&&d.t==='welcome'){clearTimeout(timer);setJoining(false);track('sala-unida');}clientOnData(d);}});
   conn.on('close',()=>fail(mine.welcomed?'Se cerró la conexión con el anfitrión.':lost()));
   conn.on('error',()=>fail(mine.welcomed?'Se perdió la conexión con el anfitrión.':lost()));
  });

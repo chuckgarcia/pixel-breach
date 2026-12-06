@@ -282,6 +282,12 @@ t('arcade 5–10: escudo, armadura, granada en arco, láser, fichas, ALERTA ROJA
   assert.ok(r.intel&&r.stealth,'planos o bono sin ser visto');assert.strictEqual(r.caseReinf,3,'el maletín no trajo refuerzos');assert.ok(r.caseAlarm);
   assert.ok(r.laser,'el tirador disparó sin apuntar');
 });
+t('estadísticas: track() no falla sin GoatCounter y solo manda nombres de eventos',()=>{
+  const r=run(`(()=>{const sent=[];delete window.goatcounter;track('x');window.goatcounter={count:o=>sent.push(o)};
+    SETTINGS.mode='dm';startMatch();arcSave.all=true;arcSave.open=10;SETTINGS.mode='arcade';startMatch();tut=null;ARC.cardT=0;arcComplete();
+    const out=sent.map(o=>o.path+':'+o.event).join(' ');delete window.goatcounter;SETTINGS.mode='dm';return out;})()`);
+  assert.ok(/partida-dm:true/.test(r)&&/arcade-inicio:true/.test(r)&&/arcade-nivel-\d+-completado:true/.test(r),r);
+});
 t('arcade: hasta completar las 10 misiones siempre se empieza en el nivel 1; después se elige',()=>{
   const r=run(`(()=>{SETTINGS.mode='arcade';const o={};arcSave.all=false;arcSave.open=6;arcSel=4;
     startArcade(4);o.start=ARC.lv;stepLevel(1);o.sel=arcSel;o.lock=true;

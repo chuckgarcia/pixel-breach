@@ -1,6 +1,6 @@
 # Pixel Breach
 
-**Versión actual: v0.17.8** · [Historial de cambios](CHANGELOG.md)
+**Versión actual: v0.17.9** · [Historial de cambios](CHANGELOG.md)
 
 Deathmatch CQB retro en un laberinto, inspirado en Bomberman y Pac-Man.
 
@@ -46,6 +46,13 @@ móviles), la partida pasa por un servidor de relevo propio. Todo vive en `serve
 
 Ningún secreto se guarda en el repositorio ni en GitHub. Si `TURN_API` está vacío en `js/net.js`,
 el juego funciona igual que antes, solo con conexión directa.
+
+## Estadísticas
+
+El sitio publicado cuenta visitas y eventos de juego con [GoatCounter](https://www.goatcounter.com)
+(pixelbreach.goatcounter.com), sin cookies. Solo se envía el nombre del evento (por ejemplo
+`partida-dm`, `arcade-nivel-3-completado`, `sala-creada`); nunca nombres, iniciales ni códigos de sala.
+En copias locales y en las pruebas no se carga. Los eventos se mandan con `track()` (js/data.js).
 
 ## Estructura del código
 

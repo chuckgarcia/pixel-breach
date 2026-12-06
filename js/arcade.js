@@ -211,6 +211,7 @@ function arcComplete(){
  ARC.tally={kills:ARC.killPts,n:ARC.kills,combo:ARC.bestCombo,t:ARC.t,par:L.par,time:Math.round(time),mission:Math.round(mission),clean:Math.round(clean),
   powsN:ARC.powsN,pows:Math.round(pows),stealth:L.goal==='intel'?Math.round(stealth):null,stars};
  arcSave.stars[ARC.lv]=Math.max(arcStars(ARC.lv),stars);arcSave.open=Math.max(arcSave.open,Math.min(ARC_LEVELS.length,ARC.lv+2));
+ track(`arcade-nivel-${ARC.lv+1}-completado`);
  ARC.rewards=[]; // premios: aspecto COMANDANTE al terminar el nivel 10, color DORADO con 30 estrellas
  if(ARC.lv===ARC_TOTAL-1&&!arcSave.all){arcSave.all=true;ARC.rewards.push('ELECCIÓN DE NIVEL');}
  if(ARC.lv===ARC_TOTAL-1&&!arcSave.cmd){arcSave.cmd=true;ARC.rewards.push('ASPECTO COMANDANTE');}
@@ -479,6 +480,7 @@ function arcEndRun(kind){ // 'lose' (se acabó el CONTINUE) o 'final' (venciste 
  if(!ARC||ARC.end)return;
  ARC.result=kind;state='over';toast=null;ARC.end=Object.assign(arcRun(),{phase:'sum',t:kind==='final'?3.5:2,saved:false,tab:'best',flip:HS_FLIP_T,last:ARC.score});
  if(kind==='lose')sfx('die');
+ track(kind==='final'?'arcade-final':`arcade-gameover-nivel-${ARC.lv+1}`);
 }
 function arcAskRecord(){ // después del resumen: iniciales si entras al top 10; si no, directo a la tabla
  if(!ARC)return;if(!ARC.end)ARC.end=Object.assign(arcRun(),{phase:'sum',t:0,saved:false,tab:'best',flip:HS_FLIP_T,last:ARC.score});

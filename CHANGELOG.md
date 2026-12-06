@@ -10,6 +10,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   anfitrión e invitados deben tener la misma versión MAYOR.MENOR para jugar juntos.
 - **PARCHE**: correcciones que no cambian cómo se juega en línea.
 
+## [0.17.9] - 2026-12-06
+
+### Agregado
+
+- Estadísticas sin cookies con GoatCounter (pixelbreach.goatcounter.com), solo en el sitio publicado:
+  visitas (separando la app instalada del navegador) y eventos de juego: partida por modo (sola o en
+  línea), sala creada o unida, inicio del Arcade, nivel completado, GAME OVER por nivel y final. Solo
+  se envía el nombre del evento: nunca nombres, iniciales ni códigos de sala.
+
 ## [0.17.8] - 2026-12-01
 
 ### Corregido

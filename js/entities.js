@@ -20,9 +20,10 @@ function spawn(e,fixed){
  Object.assign(e.ai,{known:{},patrol:null,patrolT:0,camp:null,dodgeAxisH:null,dodgeT:0,seeId:-1,lastHp:100,keepT:0});
 }
 function startMatch(humans,nAI,aiNames){
- if(!humans&&!NET&&menuMode()==='arcade')return startArcade(arcSel); // ARCADE: empieza el nivel elegido
+ if(!humans&&!NET&&menuMode()==='arcade'){track('arcade-inicio');return startArcade(arcSel);} // ARCADE: empieza el nivel elegido
  ARC=null; // cualquier otra partida deja atrás el Arcade
  // humans: [{name,color}] — el primero eres tú (anfitrión). Sin argumentos: partida de un jugador.
+ track((NET?'partida-en-linea-':'partida-')+menuMode());
  humans=humans||[{name:displayName(),color:playerColor,skin:playerSkin}];applyModePreset(menuMode());
  nAI=nAI===undefined?Math.min(PERS.length,MODES[gameMode].max-humans.length):Math.min(nAI,Math.max(0,MODES[gameMode].max-humans.length)); /* bandera: hasta 4, una base por esquina */
  setTheme(themeChoice==='random'?THEME_KEYS[ri(0,THEME_KEYS.length-1)]:themeChoice);
