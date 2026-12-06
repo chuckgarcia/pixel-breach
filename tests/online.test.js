@@ -2,10 +2,9 @@
 const assert=require('assert'),http=require('http'),fs=require('fs'),path=require('path');
 const {chromium}=require('playwright');const {PeerServer}=require('peer');
 const ROOT=path.join(__dirname,'..');
-const LIB=fs.readFileSync(require.resolve('peerjs/dist/peerjs.min.js'),'utf8');
 const TYPES={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
 function serve(){return new Promise(ok=>{const s=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';
-  fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(0,'127.0.0.1',()=>ok(s));});}
+  fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return;}if(f.endsWith('index.html'))d=Buffer.from(String(d).replace("connect-src 'self'","connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*").replace("script-src 'self'","script-src 'self' 'unsafe-eval'")); /* las pruebas usan su propio servidor de PeerJS, y Playwright necesita evaluar texto */r.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(0,'127.0.0.1',()=>ok(s));});}
 (async()=>{
   const web=await serve(),PPORT=9000+Math.floor(Math.random()*500);
   const ps=PeerServer({port:PPORT,host:'127.0.0.1',path:'/'});
@@ -14,7 +13,7 @@ function serve(){return new Promise(ok=>{const s=http.createServer((q,r)=>{let f
   const errors=[];let ok=0;
   const t=async(name,fn)=>{await fn();ok++;console.log('  ✓',name);};
   async function page(name,opts){const ctx=await browser.newContext(opts||{viewport:{width:900,height:760}});const pg=await ctx.newPage();
-    pg.on('pageerror',e=>errors.push(name+': '+e.message));await pg.route('https://unpkg.com/**',r=>r.fulfill({body:LIB,contentType:'text/javascript'}));return pg;}
+    pg.on('pageerror',e=>errors.push(name+': '+e.message));pg.on('console',m=>{if(/Content Security Policy/i.test(m.text()))errors.push(name+': CSP: '+m.text());});return pg;}
   console.log('Pruebas en línea');
   try{
     const A=await page('anfitrión');await A.goto(URL);await A.waitForTimeout(300);await A.evaluate("state==='intro'&&endIntro()");

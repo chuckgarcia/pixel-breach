@@ -10,6 +10,17 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   anfitrión e invitados deben tener la misma versión MAYOR.MENOR para jugar juntos.
 - **PARCHE**: correcciones que no cambian cómo se juega en línea.
 
+## [0.17.10] - 2026-12-06
+
+### Seguridad
+
+- Política de seguridad de contenido (CSP): solo corren los scripts del propio juego, sin scripts en
+  línea ni `eval`, y solo se conecta a PeerJS, al servicio de credenciales TURN y al contador de GoatCounter.
+- PeerJS 1.5.4 ya no se carga de unpkg.com: el juego trae su propia copia (`js/vendor/`), idéntica
+  a la del paquete de npm (una prueba lo verifica). También funciona sin conexión hasta la sala.
+- GoatCounter ya no carga su script (`count.js`): el juego manda la visita y los eventos con una
+  petición de imagen a pixelbreach.goatcounter.com (`js/stats.js`). Ningún script de terceros corre en el juego.
+
 ## [0.17.9] - 2026-12-06
 
 ### Agregado

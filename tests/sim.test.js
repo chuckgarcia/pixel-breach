@@ -282,11 +282,20 @@ t('arcade 5–10: escudo, armadura, granada en arco, láser, fichas, ALERTA ROJA
   assert.ok(r.intel&&r.stealth,'planos o bono sin ser visto');assert.strictEqual(r.caseReinf,3,'el maletín no trajo refuerzos');assert.ok(r.caseAlarm);
   assert.ok(r.laser,'el tirador disparó sin apuntar');
 });
-t('estadísticas: track() no falla sin GoatCounter y solo manda nombres de eventos',()=>{
-  const r=run(`(()=>{const sent=[];delete window.goatcounter;track('x');window.goatcounter={count:o=>sent.push(o)};
+t('estadísticas: sin scripts de terceros; solo nombres de eventos y nada fuera del sitio publicado',()=>{
+  const r=run(`(()=>{const sent=[];const I=window.Image;window.Image=function(){const o={};Object.defineProperty(o,'src',{set:v=>sent.push(v)});return o;};
+    track('x');const off=sent.length;GC_ON=true;
     SETTINGS.mode='dm';startMatch();arcSave.all=true;arcSave.open=10;SETTINGS.mode='arcade';startMatch();tut=null;ARC.cardT=0;arcComplete();
-    const out=sent.map(o=>o.path+':'+o.event).join(' ');delete window.goatcounter;SETTINGS.mode='dm';return out;})()`);
-  assert.ok(/partida-dm:true/.test(r)&&/arcade-inicio:true/.test(r)&&/arcade-nivel-\d+-completado:true/.test(r),r);
+    GC_ON=false;window.Image=I;SETTINGS.mode='dm';return JSON.stringify({off,sent});})()`);
+  const o=JSON.parse(r);assert.strictEqual(o.off,0,'fuera del sitio publicado no se manda nada');
+  const ps=o.sent.map(u=>{assert.ok(u.startsWith('https://pixelbreach.goatcounter.com/count?'),u);const q=new URL(u).searchParams;assert.strictEqual(q.get('e'),'true');return q.get('p');});
+  assert.ok(ps.includes('partida-dm')&&ps.includes('arcade-inicio')&&ps.some(p=>/^arcade-nivel-\d+-completado$/.test(p)),ps.join());
+  const html=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+  assert.ok(/Content-Security-Policy[^>]*script-src 'self';/.test(html),'falta la política de seguridad');
+  assert.ok(!/<script[^>]*src="https?:/.test(html)&&!/<script>(?!<\/script>)/.test(html),'no debe haber scripts externos ni en línea');
+  {const fs=require('fs'),path=require('path'),v=fs.readFileSync(path.join(__dirname,'..','js','vendor','peerjs.min.js'),'utf8'),n=fs.readFileSync(require.resolve('peerjs/dist/peerjs.min.js'),'utf8').replace(/\n?\/\/# sourceMappingURL=.*\n?$/,'\n');
+   assert.strictEqual(v.trim(),n.trim(),'js/vendor/peerjs.min.js debe ser idéntico al PeerJS de package.json (para actualizarlo: npm i peerjs@X y copiarlo)');}
+  assert.ok(!/unpkg|jsdelivr|gc\.zgo\.at/.test(require('fs').readFileSync(require('path').join(__dirname,'..','js','net.js'),'utf8')),'PeerJS debe cargarse de la copia propia');
 });
 t('arcade: hasta completar las 10 misiones siempre se empieza en el nivel 1; después se elige',()=>{
   const r=run(`(()=>{SETTINGS.mode='arcade';const o={};arcSave.all=false;arcSave.open=6;arcSel=4;

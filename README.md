@@ -1,6 +1,6 @@
 # Pixel Breach
 
-**Versión actual: v0.17.9** · [Historial de cambios](CHANGELOG.md)
+**Versión actual: v0.17.10** · [Historial de cambios](CHANGELOG.md)
 
 Deathmatch CQB retro en un laberinto, inspirado en Bomberman y Pac-Man.
 
@@ -52,7 +52,17 @@ el juego funciona igual que antes, solo con conexión directa.
 El sitio publicado cuenta visitas y eventos de juego con [GoatCounter](https://www.goatcounter.com)
 (pixelbreach.goatcounter.com), sin cookies. Solo se envía el nombre del evento (por ejemplo
 `partida-dm`, `arcade-nivel-3-completado`, `sala-creada`); nunca nombres, iniciales ni códigos de sala.
-En copias locales y en las pruebas no se carga. Los eventos se mandan con `track()` (js/data.js).
+No se carga ningún script de GoatCounter: `js/stats.js` manda una petición de imagen a su contador.
+En copias locales y en las pruebas no se manda nada. Los eventos se mandan con `track()`.
+
+## Seguridad
+
+- `index.html` tiene una política de seguridad de contenido (CSP): solo corren los scripts del propio
+  juego y solo se conecta a PeerJS (0.peerjs.com), al servicio de credenciales TURN y a GoatCounter.
+  Si agregas un servicio nuevo, hay que sumarlo ahí.
+- PeerJS va copiado en `js/vendor/` (licencia MIT en `peerjs.LICENSE`). Para actualizarlo:
+  `npm i -D peerjs@VERSIÓN` y copiar `node_modules/peerjs/dist/peerjs.min.js` sin la línea `sourceMappingURL`;
+  la prueba de simulación falla si la copia y el paquete no coinciden.
 
 ## Estructura del código
 

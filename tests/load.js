@@ -16,7 +16,7 @@ function makeContext(){
     setInterval:()=>0,clearInterval:noop,navigator:{userAgent:'node'},URL:{createObjectURL:()=>''},Blob:function(){},Worker:function(){this.postMessage=noop;},
     console,Math,Object,Array,String,Number,JSON,Date,Set,Map,Promise,Uint8Array,Float32Array,Infinity,NaN,parseInt,isFinite,
     localStorage:{getItem:()=>null,setItem:noop,removeItem:noop},location:{hash:'',search:'',href:'http://x/',host:'x',hostname:'x',protocol:'http:'},history:{replaceState:noop},
-    matchMedia:()=>({matches:false}),screen:{}};
+    matchMedia:()=>({matches:false}),screen:{},URLSearchParams,URL};
   sb.window=sb;vm.createContext(sb);
   for(const f of scriptList())vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),sb,{filename:f});
   return {sb,run:code=>vm.runInContext(code,sb)};

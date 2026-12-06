@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Política de seguridad: solo corren los scripts del propio juego; solo se conecta a lo que el juego usa
+     (PeerJS para las salas, el servicio de credenciales TURN y el contador de GoatCounter) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pixelbreach.goatcounter.com; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://pixel-breach-creds-hdi4ocofhq-uc.a.run.app; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Pixel Breach — prototipo CQB</title>
 <meta name="description" content="Deathmatch CQB retro en un laberinto. Juega solo contra IAs o crea una sala y comparte el enlace con tus amigos: sin cuentas, desde el navegador o el celular.">
@@ -19,8 +22,6 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADIklEQVR4AeyXP2tUQRTFT9ZGEcGNFouEoESM/5CIhZAmhaABq3R+B63EXmwEwcJC8EuIpIzYKFgqahFkQRCihGB23+6SQhtRD+TCYzLr+zP3vuzum4Ufs3Pn3vPunJkHu43DR6b/1JkGav6JBtT8AiDeAN8NaB6bxSTi22u8AT5X6hSLN6BOp+3ba7wBPlfqFIs3oE6n7dtrZTegl3xHEXzNWsQqM8Ci+TKabo25AXLqi0s3UQSpcxvWnpsboN2wtp6ZAXKCcurzFy4jTdZGpE50svLLrpsZULahquvUDZATkxOUU2+vf0CavBsVHdHNW5c3T92AvA8elTw1A+SE5s5cApENyqnLvOxITSLPKavj1qkZ4AqPy1zdgEG/A7K68hyaUJNoG6tugHaD1nrmBhxcvg+SdyPMJXnzQ/PMDQht0LrezIDzD+dAfq09AHE3wrU0ss5cInPJkbn2aGaAdqNWemoGNKdnQDo/NkGk4cVnV+HjaPM40vhyGBMdahI+g0g8dFQzILQRq/os3WhAlkOTvq5+A/h+Er6vpN/rgBQ1kjWEGoSapKhOVr66AVkPHLV1dQPk39rSxzsgBxpTIDuDLorAGkINIrpQ/qgboNyfuZyaAXJCd9tPQNzOWydmQdy4O2cOcePzj66ByHPc9bJzNQPKNrDfdeoGvP/5BcTd2NbmBsjZtRX8D+YQt7514xyIGw+dqxsQ2lDV9eoGrF9/AZK1kSuHToNI3tbLzyAyd0dqEjceOlc3ILShquvNDHiz8BRENnTr4hTIwr1VkN+3H4PwO1l+1QZhDpE6ahCZa49mBmg3aqWnZgB/pxP+bifScGvmFMjr/kkUgTVEdKhJ+Awi8dBRzYDQRrTqi+qoG8DTIcMa6SfbIJ/evUUaxsiwOmqSYetl4+oGlG1kv+rMDfj2tY00O4Pk37/CZM9+JZ7O5fc9icoBcwOU+1WXMzOA7ytJutvwwbU0vhzGJEd957uCZgbs6o/8YG6AnKA7us646zJ387Tn5gZoN6ytFw3QdnTc9OIN8J1Yr7uBScS313gDfK7UKRZvwLifdmj/fwEAAP//ZYCc1QAAAAZJREFUAwDuiczfHwUqbQAAAABJRU5ErkJggg==">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<!-- Estadísticas sin cookies (GoatCounter): solo en el sitio publicado, nunca en pruebas ni en copias locales -->
-<script>if(location.hostname==='chuckgarcia.github.io'){const app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;window.goatcounter={path:app?'/app-instalada':'/'};const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://pixelbreach.goatcounter.com/count';document.head.appendChild(s);}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -108,7 +109,7 @@
 </div>
 <div id="rotate"><div>📱↻</div><p>Gira tu teléfono para jugar mejor</p><button class="mbtn" id="rotateOk">SEGUIR EN VERTICAL</button></div>
 <div class="hint">Teclado: WASD/flechas mover · Espacio/J disparar · G/K granada · Q/L cambiar arma · F niebla · M sonido · P pausa</div>
-<script src="js/data.js"></script><script src="js/skins.js"></script><script src="js/logo.js"></script>
+<script src="js/stats.js"></script><script src="js/data.js"></script><script src="js/skins.js"></script><script src="js/logo.js"></script>
 <script src="js/map.js"></script>
 <script src="js/entities.js"></script>
 <script src="js/ai.js"></script>

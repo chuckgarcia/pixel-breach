@@ -30,7 +30,7 @@ function peerOpts(ice){ // ?ps=host:puerto solo para pruebas con un servidor pro
 }
 function loadPeer(){
  if(peerLib)return peerLib;
- peerLib=new Promise((ok,ko)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>window.Peer?ok():ko();sc.onerror=()=>{peerLib=null;ko();};document.head.appendChild(sc);});
+ peerLib=new Promise((ok,ko)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='js/vendor/peerjs.min.js'; /* copia propia de PeerJS 1.5.4 (no se carga de otro servidor) */sc.onload=()=>window.Peer?ok():ko();sc.onerror=()=>{peerLib=null;ko();};document.head.appendChild(sc);});
  return peerLib;
 }
 function netMsg(t,ok){const m=$('netMsg');if(t&&!ok&&!/github\.io|127\.0\.0\.1|localhost/.test(location.host))t+=' El modo en línea funciona en '+ONLINE_URL.replace('https://','');m.textContent=t||'';m.classList.toggle('ok',!!ok);} /* classList: no borrar la clase 'inv' que lo mantiene visible en la pantalla de invitación */
