@@ -51,7 +51,7 @@ function arcLoad(){
  ents=[P];myId=0;
  Object.assign(ARC,{t:0,killPts:0,kills:0,combo:0,comboT:0,bestCombo:0,startScore:ARC.score,exitOpen:false,exit:null,bombs:[],spawns:[],
   waves:(L.waves||[]).slice(),waveI:0,waveT:3,hostage:null,freed:false,trail:[],bombT:L.limit||0,cardT:1,cardAge:0,cardArmed:false,deadT:0,downMsg:'',fail:false,result:null,tally:null,waitT:0,contT:0,medT:arcMed().every*.5,
-  pows:[],powsN:0,coins:new Set(),coinsGot:0,reds:[],redT:0,item:null,spotted:false,lavaX:0,lavaT:4,boss:null,phase:1,reinfT:0,bombReinf:false,dark:L.dark||0});
+  pows:[],powsN:0,coins:new Set(),coinsGot:0,reds:[],redT:0,item:null,spotted:false,lavaX:0,lavaT:4,boss:null,phase:1,reinfT:0,bombReinf:false,dark:L.dark||0,oneUp:false,pistolT:0,supply:null,supWave:0});
  L.map.forEach((row,y)=>[...row].forEach((c,x)=>{
   const i=idx(x,y);grid[i]=c==='#'?WALL:c==='+'?CRATE:c==='~'?LAVA:FLOOR;if(c==='+')crateHP[i]=3;
   if(c==='P')placeAt(P,[x,y]);
@@ -83,7 +83,7 @@ const arcPlayer=()=>ents[0];
 const arcAlive=()=>ents.filter(e=>e.enemy&&e.alive);
 function arcAddScore(n){
  n=Math.round(n);ARC.score+=n;
- while(ARC.score>=ARC.nextLife){ARC.lives++;ARC.nextLife+=ARC_NEXT_LIFE;announce={text:'¡VIDA EXTRA!',c:'#4ade80',t:1.9};sfx('win');}
+ while(ARC.score>=ARC.nextLife){ARC.lives=Math.min(ARC_MAX_LIVES,ARC.lives+1);ARC.nextLife+=ARC_NEXT_LIFE;announce={text:'¡VIDA EXTRA!',c:'#4ade80',t:1.9};sfx('win');}
 }
 
 // ---------- REGLAS QUE SE LLAMAN DESDE EL RESTO DEL JUEGO ----------
@@ -127,6 +127,7 @@ function arcTick(dt){
    else arcRespawn();}
   if(ARC.fail)return;} // al caer, el resto del nivel sigue moviéndose mientras reapareces
  // botiquines periódicos según la dificultad
+ arcSupplyTick(dt);
  ARC.medT-=dt;if(ARC.medT<=0){ARC.medT=arcMed().every;if(pickups.filter(p=>p.type==='medkit').length<arcMed().max)arcSpawnMed();}
  if(ARC.deadT>0)return;
  ARC.t+=dt;if(ARC.comboT>0)ARC.comboT-=dt;
@@ -142,7 +143,8 @@ function arcTick(dt){
   if(!left.length)arcMissionDone();}
  else if(L.goal==='waves'){
   if(!arcAlive().length){
-   if(ARC.waveI<ARC.waves.length){ARC.waveT-=dt;if(ARC.waveT<=0)arcWave();}
+   if(ARC.waveI<ARC.waves.length){if(ARC.waveI>0&&!arcAlive().length&&ARC.supWave!==ARC.waveI){ARC.supWave=ARC.waveI;arcSupply(true,[Math.floor(COLS/2),Math.floor(ROWS/2)]);} // entre oleadas: suministro en el centro
+    ARC.waveT-=dt;if(ARC.waveT<=0)arcWave();}
    else arcMissionDone();
   }
  }else if(L.goal==='bombs'&&!ARC.exitOpen){
@@ -231,6 +233,49 @@ function arcRespawn(){ // reapareces donde caíste, con pistola, 1 granada y 2.5
  placeAt(P,s);resetInv(P);Object.assign(P,{alive:true,out:false,hp:100,invulnT:2.5,hurtT:0,blindT:0});
  showToast('¡DE VUELTA!','#4ade80');
 }
+// ---------- ARMAMENTO Y VIDAS EXTRA: el juego se adapta a lo que te hace falta ----------
+const ARC_1UP={1:.08,2:.05,3:.03,4:.015}; // probabilidad de que una caja suelte 1UP (máximo uno por nivel)
+const ARC_SUP_WAIT={1:10,2:15,3:20,4:30};  // segundos solo con la pistola antes del suministro de emergencia
+const ARC_MAX_LIVES=9;
+const arcGuns=()=>ARC.lv>=5?['smg','shotgun','rifle']:['smg','shotgun'];
+const arcArmed=P=>['smg','shotgun','rifle'].some(k=>P.inv[k]>0);
+function arcNeed(P){ // lo que más te falta: salud baja → arma → granadas → salud → munición de tu arma
+ if(!P||!P.inv)return 'medkit';
+ if(P.hp<50)return 'medkit';
+ if(!arcArmed(P)){const g=arcGuns();return g[Math.floor(Math.random()*g.length)];}
+ if(!(P.inv.frag>0))return 'frag';
+ if(P.hp<100)return 'medkit';
+ if(P.weapon!=='pistol'&&WEAP[P.weapon]&&!WEAP[P.weapon].throw)return P.weapon;
+ return ['smg','shotgun','rifle'].find(k=>P.inv[k]>0)||'smg';
+}
+function arcCrateType(){return Math.random()<.5?arcNeed(arcPlayer()):weightedType();} // la mitad de las veces, lo que te falta
+function arcCrateOneUp(x,y){
+ if(!ARC||ARC.oneUp||Math.random()>=(ARC_1UP[diff]||ARC_1UP[3]))return false;
+ ARC.oneUp=true;pickups.push({tx:x,ty:y,type:'1up',amt:1,t:0});sparks(x*T+T/2,y*T+T/2,'#4ade80',14,110);return true; // no desaparece
+}
+function arcOneUp(){ // vida extra; con el máximo de vidas da puntos
+ if(ARC.lives<ARC_MAX_LIVES){ARC.lives++;announce={text:'¡1UP! +1 VIDA',c:'#4ade80',t:1.8};}
+ else{arcAddScore(1000);announce={text:'VIDAS AL MÁXIMO · +1,000',c:'#4ade80',t:1.8};}
+ sfx('win');
+}
+function arcSupply(force,at){ // caja de suministro con un arma, cerca de ti y lejos de los enemigos
+ const P=arcPlayer();if(!P)return false;
+ const ok=(x,y)=>walkable(x,y)&&!tileTaken(null,x,y)&&!pickups.some(p=>p.tx===x&&p.ty===y)&&!(ARC.exit&&ARC.exit[0]===x&&ARC.exit[1]===y)&&!arcAlive().some(e=>Math.abs(e.tx-x)+Math.abs(e.ty-y)<4);
+ let spot=null;
+ if(at){const f=freeNear(at[0],at[1]);if(f&&walkable(f[0],f[1]))spot=f;}
+ if(!spot){const D=distField(P.tx,P.ty);let best=null;
+  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){const d=D[idx(x,y)];if(d<3||d>6||!isFinite(d)||!ok(x,y))continue;const sc=Math.abs(d-4)+Math.random();if(!best||sc<best[0])best=[sc,x,y];}
+  if(best)spot=[best[1],best[2]];}
+ if(!spot)return false;
+ const g=arcArmed(P)&&!force?arcNeed(P):(()=>{const a=arcGuns();return a[Math.floor(Math.random()*a.length)];})();
+ const pk={tx:spot[0],ty:spot[1],type:g,amt:PICK[g].amt,t:0,sup:true};pickups.push(pk);ARC.supply=pk;
+ announce={text:'¡SUMINISTRO!',c:'#facc15',t:1.6};sfx('go');return true;
+}
+function arcSupplyTick(dt){ // si llevas rato solo con la pistola, llega un arma
+ const P=arcPlayer();if(ARC.supply&&(ARC.supply.dead||!pickups.includes(ARC.supply)))ARC.supply=null;
+ if(!P||!P.alive||ARC.cardT>0||ARC.deadT>0||arcArmed(P)||ARC.supply||pickups.some(p=>['smg','shotgun','rifle'].includes(p.type))){ARC.pistolT=0;return;}
+ ARC.pistolT+=dt;if(ARC.pistolT>=(ARC_SUP_WAIT[diff]||20)){ARC.pistolT=0;arcSupply(true);}
+}
 function arcSpawnMed(){ // botiquín en una casilla libre, lejos de ti y de la extracción
  const P=arcPlayer();
  for(let k=0;k<60;k++){const x=ri(1,COLS-2),y=ri(1,ROWS-2),d=Math.abs(x-P.tx)+Math.abs(y-P.ty);
@@ -289,10 +334,11 @@ function drawArcHud(){ // etiqueta arriba: nivel y vidas; tarjeta de misión; ca
  if(state!=='play')return;
  if(ARC.redT>0){ctx.fillStyle=`rgba(239,68,68,${.07+.05*Math.sin(clock*12)})`;ctx.fillRect(0,HUD,W,H);txt(`ALERTA ROJA ${Math.ceil(ARC.redT)}`,W/2,HUD+38,12,'#fca5a5','center');}
  drawArcBoss();
- const bombs=ARC_LEVELS[ARC.lv].goal==='bombs'&&!ARC.exitOpen,t=`NIVEL ${ARC.lv+1}`+(bombs?` · ${fmtT(ARC.bombT)}`:'');ctx.font=`bold ${fsz(11)}px "Courier New",monospace`;const tw=ctx.measureText(t).width,hw=Math.min(5,ARC.lives)*13,w=tw+hw+24,x=W/2-w/2,m=arcPlayer();
+ const bombs=ARC_LEVELS[ARC.lv].goal==='bombs'&&!ARC.exitOpen,t=`NIVEL ${ARC.lv+1}`+(bombs?` · ${fmtT(ARC.bombT)}`:'');ctx.font=`bold ${fsz(11)}px "Courier New",monospace`;const tw=ctx.measureText(t).width,hw=ARC.lives>5?40:ARC.lives*13,w=tw+hw+24,x=W/2-w/2,m=arcPlayer();
  const under=m&&m.alive&&m.y<64&&Math.abs(m.x-W/2)<w/2+20;ctx.globalAlpha=under?.3:1;
  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x,HUD+5,w,20);txt(t,x+8,HUD+15,11,bombs&&ARC.bombT<20?'#f87171':'#e2e8f0','left',false);
- drawHearts(x+w-6,HUD+10,Math.min(5,ARC.lives),Math.min(5,ARC.lives),1.5);ctx.globalAlpha=1;
+ if(ARC.lives>5){drawHearts(x+w-30,HUD+10,1,1,1.5);txt('×'+ARC.lives,x+w-8,HUD+15,11,'#f87171','right',false);} // más de 5 vidas: ♥×N
+ else drawHearts(x+w-6,HUD+10,ARC.lives,ARC.lives,1.5);ctx.globalAlpha=1;
  {const L=ARC_LEVELS[ARC.lv]; // entre oleadas: OLEADA 2 EN 3… 2… 1…
   if(L.goal==='waves'&&ARC.cardT<=0&&ARC.deadT<=0&&ARC.waveI<ARC.waves.length&&!arcAlive().length&&ARC.waveT<=3.5){
    const n=Math.max(1,Math.ceil(ARC.waveT));txt(`OLEADA ${ARC.waveI+1} EN ${n}…`,W/2,HUD+96,22,ARC.waveI+1===ARC.waves.length?'#f87171':'#facc15','center');}}
@@ -342,7 +388,6 @@ function drawArcPause(){txt(`NIVEL ${ARC.lv+1} · ${ARC_LEVELS[ARC.lv].name}`,W/
 // =====================================================================
 // MISIONES DE LOS NIVELES 5 A 10, PRISIONEROS Y ENEMIGOS ESPECIALES
 // =====================================================================
-const POW_ITEMS=[['medkit',45],['frag',20],['smg',20],['shotgun',15]]; // lo que te da un prisionero al liberarlo
 const LAVA_EVERY={1:3.4,2:3,3:2.6,4:2.2}; // segundos que tarda la lava en avanzar una columna
 const arcHuntHostage=()=>!!(ARC&&diff===4&&ARC.freed); // en DIFÍCIL también le disparan al rehén
 function arcFlee(e){ // ALERTA ROJA: van a la esquina más lejana de ti
@@ -375,7 +420,7 @@ function arcTickExtra(dt,L,P){
  const ptx=wx(Math.floor(P.x/T)),pty=Math.floor(P.y/T),m=ARC_MULT[diff];
  // prisioneros: al tocarlos te dan un objeto y suman al bono del nivel (solo se pierden si usas CONTINUE)
  if(P.alive)for(const w of ARC.pows)if(!w.freed&&Math.abs(w.x-ptx)+Math.abs(w.y-pty)<=1){
-  w.freed=true;ARC.powsN++;let r=Math.random()*100,type='medkit';for(const [k,p] of POW_ITEMS){r-=p;if(r<=0){type=k;break;}}
+  w.freed=true;ARC.powsN++;const type=arcNeed(arcPlayer()); // te da lo que te hace falta
   pickups.push({tx:w.x,ty:w.y,type,amt:PICK[type].amt,t:0});showToast(`¡PRISIONERO LIBERADO! (${ARC.powsN})`,'#4ade80');sfx('pick');
   fx.push({kind:'pts',px:w.x*T+16,py:w.y*T,t:1,max:1,s:'¡GRACIAS!'});
  }
@@ -406,10 +451,10 @@ function arcTickExtra(dt,L,P){
   else if(B){const f=B.hp/B.maxHp;
    if(B.etype==='K'&&ARC.phase<2&&f<=.5){ARC.phase=2;arcAlarm('¡CUBRAN AL SARGENTO!');}
    if(B.etype==='C'){
-    if(ARC.phase<2&&f<=.66){ARC.phase=2;ARC.reinfT=1;announce={text:'FASE 2: ¡REFUERZOS!',c:'#f87171',t:2};sfx('streak');}
-    if(ARC.phase<3&&f<=.33){ARC.phase=3;B.armorWeak=true;B.speed*=1.3;announce={text:'FASE 3: ¡SIN ARMADURA!',c:'#facc15',t:2};sfx('streak');}
+    if(ARC.phase<2&&f<=.66){ARC.phase=2;ARC.reinfT=1;announce={text:'FASE 2: ¡REFUERZOS!',c:'#f87171',t:2};sfx('streak');if(B.etype==='C')arcSupply(true);}
+    if(ARC.phase<3&&f<=.33){ARC.phase=3;B.armorWeak=true;B.speed*=1.3;announce={text:'FASE 3: ¡SIN ARMADURA!',c:'#facc15',t:2};sfx('streak');if(B.etype==='C')arcSupply(true);}
     if(ARC.phase>=2){ARC.reinfT-=dt;if(ARC.reinfT<=0){ARC.reinfT=diff>=4?10:diff<=2?16:12;const D=arcFarDoors();
-     for(let n=0;n<2&&arcAlive().length<7;n++){const e=arcSpawnAt('r',D[n%D.length],6);if(e)reveal(e.ai,P,false);}}}
+     for(let n=0;n<2&&arcAlive().length<7;n++){const e=arcSpawnAt('r',D[n%D.length],6);if(e){e.sureDrop=B.etype==='C';reveal(e.ai,P,false);}}}}
    }}
  }else if(L.goal==='bombs'&&!ARC.exitOpen&&!ARC.bombReinf&&ARC.bombT<=30){ // CARGAS: a 30 s llegan refuerzos a la última bomba
   const left=ARC.bombs.filter(b=>!b.done);

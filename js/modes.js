@@ -133,6 +133,7 @@ function drawCarriedFlag(e,x,y){drawFlagAt(ctx,x+6,y-6,.8);}
 function drawFlagArrow(){ // flecha amarilla en la orilla de lo que ves cuando la meta está bajo la niebla
  const m=me();if(!m||!m.alive)return;let tx,ty;
  if(gameMode==='ctf'&&flag&&!carrierOf()){tx=flag.x;ty=flag.y;}
+ else if(ARC&&ARC.supply&&!ARC.supply.dead&&!canSee(ARC.supply.tx*T+T/2,ARC.supply.ty*T+T/2)){tx=ARC.supply.tx*T+T/2;ty=ARC.supply.ty*T+T/2;} // ARCADE: el suministro
  else if(ARC&&ARC.exitOpen&&ARC.exit){tx=ARC.exit[0]*T+T/2;ty=ARC.exit[1]*T+T/2;} // ARCADE: la extracción abierta
  else return;
  if(canSee(tx,ty))return;

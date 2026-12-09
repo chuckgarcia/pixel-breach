@@ -303,6 +303,23 @@ t('arcade: con la extracción abierta, el camino sugerido llega hasta ella',()=>
     o.ok=!!L&&L[0]===ARC.exit[0]&&L[1]===ARC.exit[1];o.walk=R.every(([x,y])=>walkable(x,y));o.n=R.length;SETTINGS.mode='dm';return o;})()`);
   assert.strictEqual(r.closed,false);assert.ok(r.ok,'el camino no llega a la extracción');assert.ok(r.walk&&r.n>0);
 });
+t('arcade: prisioneros y cajas dan lo que falta; 1UP en cajas; suministro si solo tienes la pistola',()=>{
+  const r=run(`(()=>{SETTINGS.mode='arcade';arcSave.all=true;arcSave.open=10;diff=3;startArcade(0);tut=null;ARC.cardT=0;const P=arcPlayer();P.invulnT=1e9;const o={};
+    const inv=(a)=>Object.assign(P.inv,{smg:0,shotgun:0,rifle:0,frag:0,flash:0},a);
+    inv({});P.hp=30;o.a=arcNeed(P);P.hp=80;o.b=arcNeed(P);inv({smg:20});o.c=arcNeed(P);inv({smg:20,frag:2});o.d=arcNeed(P);P.hp=100;P.weapon='smg';o.e=arcNeed(P);
+    // 1UP: con suerte sale una vez por nivel y suma una vida (máximo 9)
+    const R=Math.random;Math.random=()=>0;let ups=0;for(let k=0;k<5;k++){const c=[3+k,1];grid[idx(c[0],c[1])]=CRATE;destroyCrate(c[0],c[1]);}
+    Math.random=R;ups=pickups.filter(p=>p.type==='1up').length;o.ups=ups;const u=pickups.find(p=>p.type==='1up');const l0=ARC.lives;placeAt(P,[u.tx,u.ty]);updPickups(1/30);o.life=ARC.lives-l0;
+    ARC.lives=9;pickups.push({tx:P.tx,ty:P.ty,type:'1up',amt:1,t:0});const s0=ARC.score;updPickups(1/30);o.cap=ARC.lives+':'+(ARC.score-s0);
+    // suministro: 20 s solo con la pistola en NORMAL
+    pickups=pickups.filter(p=>!['smg','shotgun','rifle'].includes(p.type));inv({});P.weapon='pistol';for(let k=0;k<19*30;k++)arcSupplyTick(1/30);o.early=!!ARC.supply;
+    for(let k=0;k<2*30;k++)arcSupplyTick(1/30);o.sup=ARC.supply?ARC.supply.type:null;o.dist=ARC.supply?Math.abs(ARC.supply.tx-P.tx)+Math.abs(ARC.supply.ty-P.ty):-1;
+    SETTINGS.mode='dm';return o;})()`);
+  assert.strictEqual(r.a,'medkit','salud baja: botiquín');assert.ok(['smg','shotgun'].includes(r.b),'sin armas: un arma '+r.b);
+  assert.strictEqual(r.c,'frag','sin granadas: granada');assert.strictEqual(r.d,'medkit','salud a medias: botiquín');assert.strictEqual(r.e,'smg','sin faltas: munición de tu arma');
+  assert.strictEqual(r.ups,1,'máximo un 1UP por nivel');assert.strictEqual(r.life,1);assert.strictEqual(r.cap,'9:1000');
+  assert.strictEqual(r.early,false);assert.ok(['smg','shotgun'].includes(r.sup),'debe llegar un arma: '+r.sup);assert.ok(r.dist>=2&&r.dist<=8,'cerca de ti: '+r.dist);
+});
 t('arcade: hasta completar las 10 misiones siempre se empieza en el nivel 1; después se elige',()=>{
   const r=run(`(()=>{SETTINGS.mode='arcade';const o={};arcSave.all=false;arcSave.open=6;arcSel=4;
     startArcade(4);o.start=ARC.lv;stepLevel(1);o.sel=arcSel;o.lock=true;

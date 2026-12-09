@@ -49,7 +49,8 @@ function destroyCrate(x,y){
  grid[idx(x,y)]=FLOOR;
  sparks(x*T+T/2,y*T+T/2,theme.debris[0],10,140);sparks(x*T+T/2,y*T+T/2,theme.debris[1],6,100);
  snd('crate',x*T,y*T);gridVer++;
- if(Math.random()<CRATE_DROP&&!pickups.some(p=>p.tx===x&&p.ty===y)){const type=weightedType();pickups.push({tx:x,ty:y,type,amt:PICK[type].amt,t:0});emitEv({k:'sp',x:x*T+T/2,y:y*T+T/2,c:PICK[type].col,n:8,s:70});}
+ if(ARC&&arcCrateOneUp(x,y))return; // ARCADE: a veces una vida extra (una por nivel)
+ if(Math.random()<CRATE_DROP&&!pickups.some(p=>p.tx===x&&p.ty===y)){const type=ARC?arcCrateType():weightedType();pickups.push({tx:x,ty:y,type,amt:PICK[type].amt,t:0});emitEv({k:'sp',x:x*T+T/2,y:y*T+T/2,c:PICK[type].col,n:8,s:70});}
 }
 function nearestFloor(x,y){
  x=Math.max(1,Math.min(COLS-2,x));y=Math.max(1,Math.min(ROWS-2,y));

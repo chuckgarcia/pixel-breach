@@ -130,7 +130,8 @@ function drawPickups(){
   if(p.life!==undefined&&p.life<3&&Math.floor(p.life*8)%2)continue;
   const P=PICK[p.type],x=p.tx*T+T/2,y=p.ty*T+T/2+Math.sin(p.t*4)*2;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(x-9,p.ty*T+T-7,18,4);
-  if(p.type==='medkit'){
+  if(p.type==='1up'){const on=Math.floor(clock*5)%2;ctx.fillStyle='#052e16';ctx.fillRect(x-12,y-9,24,18);ctx.strokeStyle=on?'#bbf7d0':'#4ade80';ctx.lineWidth=2;ctx.strokeRect(x-11,y-8,22,16);txt('1UP',x,y+1,9,on?'#bbf7d0':'#4ade80','center',false);}
+  else if(p.type==='medkit'){
    ctx.fillStyle='#f1f5f9';ctx.fillRect(x-9,y-9,18,18);ctx.fillStyle='#dc2626';ctx.fillRect(x-2,y-6,4,12);ctx.fillRect(x-6,y-2,12,4);
   }else{
    ctx.fillStyle='#0f131b';ctx.fillRect(x-11,y-9,22,18);ctx.fillStyle=P.col;ctx.fillRect(x-11,y-9,22,2);ctx.fillRect(x-11,y+7,22,2);ctx.fillRect(x-11,y-9,2,18);ctx.fillRect(x+9,y-9,2,18);

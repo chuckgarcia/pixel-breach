@@ -78,6 +78,7 @@ function updPickups(dt){
   for(const e of ents){
    if(!e.alive||p.dead||(ARC&&!e.isPlayer))continue; // en Arcade los objetos son solo para ti
    if(Math.abs(e.x-(p.tx*T+T/2))<12&&Math.abs(e.y-(p.ty*T+T/2))<12){
+    if(p.type==='1up'){if(!ARC)continue;arcOneUp();p.dead=true;continue;}
     if(p.type==='medkit'){if(e.hp>=100)continue;e.hp=Math.min(100,e.hp+p.amt);}
     else{if(e.inv[p.type]>=MAXAMMO[p.type])continue;e.inv[p.type]=Math.min(MAXAMMO[p.type],e.inv[p.type]+p.amt);
      if(!WEAP[p.type].throw)e.weapon=p.type;}

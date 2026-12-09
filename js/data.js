@@ -2,7 +2,7 @@
 // Pixel Breach — Versión, constantes, escenarios, armas, roles y estado global
 // Versionado semántico vMAYOR.MENOR.PARCHE (ver CHANGELOG.md).
 // Cambios en el protocolo en línea suben MENOR: anfitrión e invitado deben coincidir en MAYOR.MENOR.
-const VERSION='0.17.11';
+const VERSION='0.17.12';
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const T=32,COLS=21,ROWS=15,HUD=44,W=COLS*T,H=ROWS*T;
 const FLOOR=0,WALL=1,CRATE=2,LAVA=3; // LAVA: no se puede pisar, pero las balas, granadas y la vista pasan por encima
@@ -59,6 +59,7 @@ const ORDER=['pistol','smg','shotgun','rifle','frag','flash'];
 const FIREARMS=['pistol','smg','shotgun','rifle'];
 const MAXAMMO={smg:120,shotgun:24,rifle:20,frag:4,flash:3};
 const PICK={smg:{amt:45,col:'#ffb347',lbl:'SMG'},shotgun:{amt:8,col:'#ff7b54',lbl:'ESC'},rifle:{amt:8,col:'#9cf6ff',lbl:'RIF'},frag:{amt:2,col:'#a3e635',lbl:'GRN'},flash:{amt:1,col:'#f8fafc',lbl:'FLS'},medkit:{amt:40,col:'#f87171',lbl:'+'}};
+PICK['1up']={amt:1,col:'#4ade80',lbl:'1UP'}; // solo en Arcade: vida extra que a veces suelta una caja
 const PICK_W=[['smg',3],['shotgun',3],['rifle',2],['frag',2],['flash',1.5],['medkit',2]];
 // taken = multiplicador del daño que recibe el jugador
 const DIFF={1:{name:'MUY FÁCIL',react:2.4,dodge:.25,speed:.8,fire:2,taken:.7},2:{name:'FÁCIL',react:1.6,dodge:.5,speed:.9,fire:1.5,taken:1},3:{name:'NORMAL',react:1,dodge:1,speed:1,fire:1.15,taken:1},4:{name:'DIFÍCIL',react:.6,dodge:1.3,speed:1.08,fire:.95,taken:1}};

@@ -10,6 +10,25 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   anfitrión e invitados deben tener la misma versión MAYOR.MENOR para jugar juntos.
 - **PARCHE**: correcciones que no cambian cómo se juega en línea.
 
+## [0.17.12] - 2026-12-08
+
+### Agregado
+
+- ARCADE · **1UP**: una caja rota puede soltar una vida extra (8 % MUY FÁCIL, 5 % FÁCIL, 3 % NORMAL,
+  1.5 % DIFÍCIL), máximo una por nivel; no desaparece. Tope de 9 vidas (con el tope da 1,000 puntos).
+  Con más de 5 vidas la etiqueta muestra ♥×N.
+- ARCADE · **suministro de emergencia**: si llevas un rato solo con la pistola (10/15/20/30 s según la
+  dificultad) aparece un arma a 3–6 casillas, lejos de los enemigos, con «¡SUMINISTRO!» y la flecha
+  amarilla si está bajo la niebla. En OLEADAS cae uno en el centro entre oleadas; con el Comandante,
+  uno al empezar las fases 2 y 3, y sus refuerzos siempre sueltan su arma.
+
+### Cambiado
+
+- ARCADE: los prisioneros te dan lo que te falta, en este orden: botiquín si tu salud es menor a 50,
+  un arma si solo tienes la pistola (rifle también desde el nivel 6), granadas si no tienes, botiquín
+  si no estás al 100 % y, si no te falta nada, munición de tu arma. Las cajas siguen esa lógica la
+  mitad de las veces.
+
 ## [0.17.11] - 2026-12-08
 
 ### Agregado
