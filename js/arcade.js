@@ -269,6 +269,7 @@ function arcHud(){ // derecha del marcador: puntos y misión
  const [o,c]=arcObjective();txt(o,W-10,32,11,c,'right');
 }
 function drawArcMap(){ // extracción, bombas y la etiqueta del rehén (dentro del mapa)
+ {const P=arcPlayer();if(ARC.exitOpen&&ARC.exit&&P&&P.alive&&state==='play')drawRoute(routeTo(P,ARC.exit[0],ARC.exit[1],120));} // camino sugerido a la extracción, como en CAPTURA LA BANDERA
  if(ARC.exit){const [ex,ey]=ARC.exit,px=ex*T,py=ey*T,on=ARC.exitOpen,blink=on&&Math.floor(clock*4)%2;
   for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#0b0d12':on?(blink?'#fde047':'#facc15'):'#4b5563';ctx.fillRect(px+2+i*7,py+2,7,T-4);}
   ctx.strokeStyle=on?'#facc15':'#4b5563';ctx.lineWidth=2;ctx.strokeRect(px+2,py+2,T-4,T-4);

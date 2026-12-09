@@ -102,18 +102,20 @@ function drawFlagAt(g,x,y,s){ // asta y tela en pixel art; (x,y) = pie del asta
  r('#0b0e14',-1,-18,4,22);r('#cbd5e1',0,-17,2,20);
  r('#0b0e14',1,-18,14,11);r('#f1f5f9',2,-17,12,9);r('#ef4444',2,-17,12,3);r('#facc15',6,-13,4,3);
 }
-let routeCache=null;
-function myRoute(m){ // casillas de mi posición a mi base (solo cuando llevo la bandera)
- const b=baseOf(m),key=gridVer+':'+b;
- if(!routeCache||routeCache.key!==key)routeCache={key,D:distField(b[0],b[1])};
- const D=routeCache.D,out=[];let x=wx(Math.floor(m.x/T)),y=Math.floor(m.y/T);
- for(let k=0;k<60;k++){
+function routeTo(m,tx,ty,cap){ // casillas del camino más corto de m a (tx,ty): la flecha punteada amarilla
+ const key=gridVer+':'+tx+','+ty;let c=routeCaches.get(key);
+ if(!c){if(routeCaches.size>6)routeCaches.clear();c=distField(tx,ty);routeCaches.set(key,c);}
+ const D=c,out=[];let x=wx(Math.floor(m.x/T)),y=Math.floor(m.y/T);
+ for(let k=0;k<(cap||60);k++){
   let best=null,bd=D[idx(x,y)];if(bd<=0)break;
   for(const d of DIRS){const nx=wx(x+d.dx),ny=y+d.dy,tt=tile(nx,ny);if(tt===WALL||tt===LAVA)continue;const v=D[idx(nx,ny)];if(v<bd){bd=v;best=[nx,ny];}}
   if(!best)break;x=best[0];y=best[1];out.push(best);
  }
  return out;
 }
+const routeCaches=new Map();
+function myRoute(m){const b=baseOf(m);return routeTo(m,b[0],b[1]);} // de mi posición a mi base (solo cuando llevo la bandera)
+function drawRoute(cells){const a=.35+.25*Math.sin(clock*6);ctx.fillStyle=`rgba(250,204,21,${a})`;for(const [x,y] of cells)ctx.fillRect(x*T+T/2-3,y*T+T/2-3,6,6);}
 function drawModeMap(){ // bases y bandera (dentro del mapa, antes que los soldados)
  if(gameMode!=='ctf'||!flag)return;
  ctx.setLineDash([4,3]);ctx.lineWidth=2;
@@ -121,16 +123,20 @@ function drawModeMap(){ // bases y bandera (dentro del mapa, antes que los solda
   ctx.fillStyle=e.color+'40';ctx.fillRect(x+2,y+2,T-4,T-4);ctx.strokeStyle=e.color;ctx.strokeRect(x+3,y+3,T-6,T-6);}
  ctx.setLineDash([]);
  const m=me();
- if(m&&m.alive&&hasFlag(m)){const a=.35+.25*Math.sin(clock*6);ctx.fillStyle=`rgba(250,204,21,${a})`;for(const [x,y] of myRoute(m))ctx.fillRect(x*T+T/2-3,y*T+T/2-3,6,6);}
+ if(m&&m.alive&&hasFlag(m))drawRoute(myRoute(m));
  if(!carrierOf()&&canSee(flag.x,flag.y)){
   const bob=Math.round(Math.sin(clock*4)*1.5);drawFlagAt(ctx,flag.x-6,flag.y+10+bob,1);
   if(flag.dropT>0)txt(String(Math.ceil(flag.dropT)),flag.x+4,flag.y-18,10,'#facc15','center');
  }
 }
 function drawCarriedFlag(e,x,y){drawFlagAt(ctx,x+6,y-6,.8);}
-function drawFlagArrow(){ // flecha amarilla en la orilla de lo que ves cuando la bandera está bajo la niebla
- const m=me();if(gameMode!=='ctf'||!flag||!m||!m.alive||carrierOf()||canSee(flag.x,flag.y))return;
- const dx=flag.x-m.x,dy=flag.y-m.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,k=Math.min(d-20,84);if(k<30)return;
+function drawFlagArrow(){ // flecha amarilla en la orilla de lo que ves cuando la meta está bajo la niebla
+ const m=me();if(!m||!m.alive)return;let tx,ty;
+ if(gameMode==='ctf'&&flag&&!carrierOf()){tx=flag.x;ty=flag.y;}
+ else if(ARC&&ARC.exitOpen&&ARC.exit){tx=ARC.exit[0]*T+T/2;ty=ARC.exit[1]*T+T/2;} // ARCADE: la extracción abierta
+ else return;
+ if(canSee(tx,ty))return;
+ const dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,k=Math.min(d-20,84);if(k<30)return;
  const ax=m.x+ux*k,ay=m.y+uy*k,an=Math.atan2(uy,ux),p=.7+.3*Math.sin(clock*6);
  ctx.save();ctx.translate(ax,ay);ctx.rotate(an);ctx.globalAlpha=p;
  ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-9,-11);ctx.lineTo(-4,0);ctx.lineTo(-9,11);ctx.closePath();ctx.fill();

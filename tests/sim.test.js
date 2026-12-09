@@ -297,6 +297,12 @@ t('estadísticas: sin scripts de terceros; solo nombres de eventos y nada fuera 
    assert.strictEqual(v.trim(),n.trim(),'js/vendor/peerjs.min.js debe ser idéntico al PeerJS de package.json (para actualizarlo: npm i peerjs@X y copiarlo)');}
   assert.ok(!/unpkg|jsdelivr|gc\.zgo\.at/.test(require('fs').readFileSync(require('path').join(__dirname,'..','js','net.js'),'utf8')),'PeerJS debe cargarse de la copia propia');
 });
+t('arcade: con la extracción abierta, el camino sugerido llega hasta ella',()=>{
+  const r=run(`(()=>{SETTINGS.mode='arcade';arcSave.all=true;arcSave.open=10;startArcade(0);tut=null;ARC.cardT=0;const P=arcPlayer();
+    const o={closed:ARC.exitOpen};arcMissionDone();const R=routeTo(P,ARC.exit[0],ARC.exit[1],120),L=R[R.length-1];
+    o.ok=!!L&&L[0]===ARC.exit[0]&&L[1]===ARC.exit[1];o.walk=R.every(([x,y])=>walkable(x,y));o.n=R.length;SETTINGS.mode='dm';return o;})()`);
+  assert.strictEqual(r.closed,false);assert.ok(r.ok,'el camino no llega a la extracción');assert.ok(r.walk&&r.n>0);
+});
 t('arcade: hasta completar las 10 misiones siempre se empieza en el nivel 1; después se elige',()=>{
   const r=run(`(()=>{SETTINGS.mode='arcade';const o={};arcSave.all=false;arcSave.open=6;arcSel=4;
     startArcade(4);o.start=ARC.lv;stepLevel(1);o.sel=arcSel;o.lock=true;

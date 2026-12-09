@@ -10,6 +10,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   anfitrión e invitados deben tener la misma versión MAYOR.MENOR para jugar juntos.
 - **PARCHE**: correcciones que no cambian cómo se juega en línea.
 
+## [0.17.11] - 2026-12-08
+
+### Agregado
+
+- ARCADE: al abrirse la extracción aparece el camino sugerido (los puntos amarillos que parpadean, como
+  al llevar la bandera en CAPTURA LA BANDERA) y, si la extracción está bajo la niebla, la flecha amarilla
+  en la orilla de lo que ves. En la huida se ven desde el inicio.
+
 ## [0.17.10] - 2026-12-06
 
 ### Seguridad
