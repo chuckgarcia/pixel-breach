@@ -320,6 +320,13 @@ t('arcade: prisioneros y cajas dan lo que falta; 1UP en cajas; suministro si sol
   assert.strictEqual(r.ups,1,'máximo un 1UP por nivel');assert.strictEqual(r.life,1);assert.strictEqual(r.cap,'9:1000');
   assert.strictEqual(r.early,false);assert.ok(['smg','shotgun'].includes(r.sup),'debe llegar un arma: '+r.sup);assert.ok(r.dist>=2&&r.dist<=8,'cerca de ti: '+r.dist);
 });
+t('arcade: si matan al rehén liberado, el nivel se reinicia sin errores',()=>{
+  const r=run(`(()=>{SETTINGS.mode='arcade';arcSave.all=true;arcSave.open=10;diff=4;startArcade(2);tut=null;ARC.cardT=0;const P=arcPlayer();P.invulnT=1e9;
+    const h=ARC.hostage;placeAt(P,[h.tx-1,h.ty]);update(1/30);const o={freed:ARC.freed,l0:ARC.lives};
+    damage(h,999,ents.find(e=>e.enemy),'smg');o.dead=!h.alive;for(let k=0;k<4*30;k++)update(1/30);
+    o.l1=ARC.lives;o.restart=!ARC.freed&&ARC.hostage.alive&&ARC.hostage!==h;SETTINGS.mode='dm';diff=3;return o;})()`);
+  assert.ok(r.freed&&r.dead);assert.strictEqual(r.l1,r.l0-1);assert.ok(r.restart,'el nivel debe reiniciarse con un rehén nuevo');
+});
 t('arcade: hasta completar las 10 misiones siempre se empieza en el nivel 1; después se elige',()=>{
   const r=run(`(()=>{SETTINGS.mode='arcade';const o={};arcSave.all=false;arcSave.open=6;arcSel=4;
     startArcade(4);o.start=ARC.lv;stepLevel(1);o.sel=arcSel;o.lock=true;

@@ -122,8 +122,9 @@ function step(dt){
 }
 function loop(now){
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
- if(!bgActive)step(dt);
- render();requestAnimationFrame(loop);
+ requestAnimationFrame(loop); // primero se agenda el siguiente cuadro: un error en un cuadro no debe congelar el juego
+ try{if(!bgActive)step(dt);render();}
+ catch(err){if(typeof reportError==='function')reportError(err);else setTimeout(()=>{throw err;});} // se reporta sin detener el ciclo
 }
 // Si el anfitrión cambia de pestaña, el navegador deja de dibujar; un "reloj" en un Worker
 // mantiene la partida corriendo para los invitados. (Si el celular se bloquea, el sistema congela

@@ -164,11 +164,12 @@ function kill(e,src,w){
  const fc=o=>o.enemy?'#f87171':o.color; // el vino del bando enemigo no se lee sobre fondo oscuro
  if(src&&src!==e){src.frags++;if(src.p&&src.p.key==='campero'){src.ai.campT=0;src.ai.relocate=true;}emitEv({k:'feed',parts:[[src.name,fc(src)],[' ▸ ','#cbd5e1'],[e.name,fc(e)]]});}
  else{e.frags=Math.max(0,e.frags-1);emitEv({k:'feed',parts:[[e.name,e.color],[' se voló solo','#cbd5e1']]});}
- let drop=e.weapon!=='pistol'&&e.inv[e.weapon]>0?e.weapon:null;
- if(!drop)for(const k of ['rifle','shotgun','smg','frag','flash'])if(e.inv[k]>0){drop=k;break;}
+ const inv=e.inv||{}; // el rehén del Arcade no lleva inventario
+ let drop=e.weapon!=='pistol'&&inv[e.weapon]>0?e.weapon:null;
+ if(!drop)for(const k of ['rifle','shotgun','smg','frag','flash'])if(inv[k]>0){drop=k;break;}
  if(ARC&&e.enemy)drop=drop&&(e.sureDrop||Math.random()<.45)?drop:Math.random()<arcMed().drop?'medkit':null; // sureDrop: refuerzos del Comandante
  if(ARC&&!e.enemy)drop=null; // en Arcade, al caer pierdes tus armas (como Metal Slug) // en Arcade sueltan su arma a veces, con munición normal
- if(drop)pickups.push({tx:wx(Math.floor(e.x/T)),ty:Math.floor(e.y/T),type:drop,amt:isFinite(e.inv[drop])?e.inv[drop]:PICK[drop].amt,t:0,life:15});
+ if(drop)pickups.push({tx:wx(Math.floor(e.x/T)),ty:Math.floor(e.y/T),type:drop,amt:isFinite(inv[drop])?inv[drop]:PICK[drop].amt,t:0,life:15});
  sparks(e.x,e.y,e.color,18,160);sparks(e.x,e.y,'#7f1d1d',10,90);
  snd('die',e.x,e.y);
  if(src&&src!==e&&src.frags>=fragLimit)endMatch();

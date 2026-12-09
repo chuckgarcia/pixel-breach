@@ -10,6 +10,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   anfitrión e invitados deben tener la misma versión MAYOR.MENOR para jugar juntos.
 - **PARCHE**: correcciones que no cambian cómo se juega en línea.
 
+## [0.17.13] - 2026-12-09
+
+### Corregido
+
+- ARCADE: si mataban al rehén ya liberado, el juego se congelaba. Al caer, el juego buscaba qué arma
+  soltaba el rehén, que no lleva inventario, y ese error detenía el ciclo del juego. Ahora el rehén cae,
+  pierdes una vida y el nivel se reinicia como debe.
+- Un error en un cuadro ya no congela el juego: el ciclo sigue y el error se reporta.
+
 ## [0.17.12] - 2026-12-08
 
 ### Agregado
